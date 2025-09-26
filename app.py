@@ -358,6 +358,61 @@ def prediksi_page():
         except Exception as e:
             st.error(f"Terjadi kesalahan saat memproses data: {e}")
 
+# --- Fungsi Sistem Penjualan (Kasir) ---
+def sistem_penjualan_page():
+    st.title("🛒 Selamat Berbelanja di Toko Snack Ibu Ida")
+
+    # Input data produk
+    produk = st.text_input("Nama Produk")
+    rasa = st.text_input("Rasa")
+    jenis = st.text_input("Jenis")
+    kemasan = st.text_input("Kemasan")
+    isi = st.number_input("Isi", min_value=1, step=1)
+    harga = st.number_input("Harga Produk (Rp)", min_value=0, step=1000)
+    jumlah_beli = st.number_input("Jumlah Produk Dibeli", min_value=1, step=1)
+
+    # Tombol untuk menambahkan produk ke keranjang
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("Tambahkan ke Keranjang"):
+            if "keranjang" not in st.session_state:
+                st.session_state.keranjang = []
+            st.session_state.keranjang.append({
+                "Produk": produk,
+                "Rasa": rasa,
+                "Jenis": jenis,
+                "Kemasan": kemasan,
+                "Isi": isi,
+                "Harga": harga,
+                "Jumlah Beli": jumlah_beli,
+                "Total Isi": isi * jumlah_beli,
+                "Total Harga": harga * jumlah_beli
+            })
+            st.success(f"{produk} berhasil ditambahkan ke keranjang!")
+
+    with col2:
+        if st.button("Reset Keranjang"):
+            st.session_state.keranjang = []
+            st.warning("Keranjang sudah dikosongkan.")
+
+    # Tampilkan isi keranjang
+    if "keranjang" in st.session_state and len(st.session_state.keranjang) > 0:
+        st.write("🛒 Keranjang Belanja")
+        df_keranjang = pd.DataFrame(st.session_state.keranjang)
+        st.dataframe(df_keranjang, hide_index=True)
+
+        st.write("🧾 Bukti Pembayaran")
+        total_isi = df_keranjang["Total Isi"].sum()
+        total_harga = df_keranjang["Total Harga"].sum()
+
+        st.write(f"**Total Isi:** {total_isi} pcs")
+        st.write(f"**Total Harga:** Rp {total_harga:,.0f}")
+
+        # Tambahkan ucapan terima kasih
+        st.success("🎉 Terima kasih telah berbelanja di Toko Snack Ibu Ida! Silakan datang kembali 🙏")
+
+    else:
+        st.info("Keranjang masih kosong. Tambahkan produk terlebih dahulu.")
 
 # Fungsi untuk logout langsung tanpa tombol
 def logout_page():
@@ -373,13 +428,15 @@ if "authenticated" not in st.session_state:
 if not st.session_state["authenticated"]:
     login_page()
 else:
-    menu = st.sidebar.selectbox("Menu", ["Dashboard", "Laporan Penjualan", "Prediksi Penjualan", "Logout"])
+    menu = st.sidebar.selectbox("Menu", ["Dashboard", "Laporan Penjualan", "Prediksi Penjualan", "Sistem Penjualan", "Logout"])
     if menu == "Dashboard":
         dashboard_page()
     elif menu == "Laporan Penjualan":
         laporan_page()
     elif menu == "Prediksi Penjualan":
         prediksi_page()
+    elif menu == "Sistem Penjualan":
+        sistem_penjualan_page()
     elif menu == "Logout":
         logout_page()  # Panggil fungsi logout langsung
 
